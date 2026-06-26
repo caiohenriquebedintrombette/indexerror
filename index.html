@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Aniversário, Ana Laura! ❤️🎉</title>
+    <!-- Ícones Font Awesome para os símbolos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --text-main: #f0f0f0;
+            --pink-neon: #ff6ac1;
+            --pink-bg: #803c5b;
+            --btn-pink: #e91e63;
+            --correct-green: #3fb65e;
+            --border-faint: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden; /* Impede barras de rolagem */
+        }
+
+        /* Container que simula a tela do celular */
+        #screen-container {
+            width: 380px;
+            height: 680px;
+            background-color: #121212;
+            border: 1px solid var(--border-faint);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Animação de entrada do celular */
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInScreen 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeInScreen {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Estilos comuns para todas as telas */
+        .screen {
+            display: none; /* Escondido por padrão */
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            padding: 30px;
+            box-sizing: border-box;
+        }
+
+        /* Classe para ativar a tela atual */
+        .screen.active {
+            display: flex;
+            animation: slideIn 0.5s ease;
+        }
+
+        /* Animação de transição entre telas */
+        @keyframes slideIn {
+            from { transform: translateX(50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Símbolo do Coração */
+        .heart {
+            color: #ff3860;
+            font-size: 5rem;
+            animation: heartBeat 1.2s infinite;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            10%, 30% { transform: scale(1.1); }
+            20% { transform: scale(1); }
+        }
+
+        /* Tipografia */
+        h1, h2, h3, h4, p { margin: 0; line-height: 1.4; }
+        .pink-neon-text { color: var(--pink-neon); text-shadow: 0 0 10px var(--pink-neon); font-weight: bold;}
+        h1 { font-size: 2rem; margin-bottom: 20px; }
+        h3 { font-size: 1.3rem; margin-bottom: 15px; font-weight: 600; }
+        p { font-size: 1.1rem; color: #ccc; }
+        .total-value { font-size: 2.2rem; font-weight: bold; margin-top: 10px; color: var(--text-main); }
+        .green-text { color: var(--correct-green); }
+
+        /* Botões */
+        .btn-large {
+            display: inline-block;
+            background-color: var(--btn-pink);
+            color: white;
+            padding: 18px 45px;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background 0.3s ease, transform 0.1s;
+            box-shadow: 0 4px 15px rgba(233, 30, 99, 0.4);
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-large:hover { background-color: #c2185b; }
+        .btn-large:active { transform: scale(0.97); }
+
+        /* Grupo de opções de resposta */
+        .btn-group { display: flex; flex-direction: column; gap: 15px; width: 100%; margin-top: 30px; }
+        
+        .btn-option {
+            background-color: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-faint);
+            color: var(--text-main);
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 1rem;
+            text-align: left;
+            transition: background 0.2s ease, transform 0.1s, border-color 0.2s;
+            cursor: pointer;
+            width: 100%;
+        }
+        
+        .btn-option:hover { background-color: rgba(255,255,255,0.1); }
+        .btn-option:active { transform: scale(0.98); }
+        
+        /* Classes para feedback visual das respostas */
+        .btn-option.correct { background-color: rgba(63, 182, 94, 0.2); border-color: var(--correct-green); color: #fff; font-weight: bold;}
+        .btn-option.wrong { background-color: rgba(233, 30, 99, 0.2); border-color: var(--btn-pink); animation: shake 0.3s; }
+
+        /* Animação de erro (balançar) */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+        }
+
+        /* Elementos específicos de carregamento e contagem */
+        .progress-bar-container {
+            width: 100%; height: 10px; background-color: rgba(255,255,255,0.1); border-radius: 5px; overflow: hidden; margin-top: 20px;
+        }
+        .progress-bar { height: 100%; background-color: var(--btn-pink); width: 0%; transition: width 0.3s ease; }
+        
+        .counter { font-size: 4rem; margin-top: 20px; color: var(--pink-neon); font-weight: bold; text-shadow: 0 0 15px var(--pink-neon);}
+
+        /* Escolha final */
+        .choice-container { display: flex; justify-content: space-around; width: 100%; margin: 30px 0; gap: 20px; }
+        
+        .choice-item { 
+            flex: 1; padding: 25px; border-radius: 20px; border: 2px solid var(--border-faint); 
+            transition: transform 0.2s ease, border-color 0.2s, box-shadow 0.2s; 
+            cursor: pointer; display: flex; flex-direction: column; align-items: center; 
+            background-color: rgba(255,255,255,0.03);
+        }
+        
+        .choice-item:hover { transform: translateY(-5px); border-color: var(--pink-neon); box-shadow: 0 5px 15px rgba(255, 106, 193, 0.2); }
+        .choice-icon { font-size: 2.5rem; margin-bottom: 15px; }
+        
+        /* WhatsApp ícone verde */
+        .whatsapp-icon { color: #25d366; font-size: 1.5rem; margin-right: 10px; }
+
+        /* Feedback da questão 3 */
+        .feedback-q3 { display: none; margin-top: 20px; text-align: center;}
+
+    </style>
+</head>
+<body>
+    <div id="screen-container">
+        
+        <!-- Tela 1: Uma Surpresa Especial -->
+        <div class="screen active" id="screen-1">
+            <i class="fa fa-heart heart"></i>
+            <p style="color: #999; margin-top: 30px; font-size: 1rem;">Uma surpresa especial foi preparada para...</p>
+        </div>
+
+        <!-- Tela 2: Nome -->
+        <div class="screen" id="screen-2">
+            <h1><span class="pink-neon-text">Ana Laura Nunes Lessa</span></h1>
+            <p style="font-size: 1rem; color: #aaa; margin-top: 10px;">Preparada? O sistema está calculando algo muito especial!</p>
+            <button class="btn-large" onclick="nextScreen(3)" style="margin-top: 50px;">Continuar <i class="fa fa-arrow-right" style="margin-left: 10px;"></i></button>
+        </div>
+
+        <!-- Tela 3: Carta -->
+        <div class="screen" id="screen-3" style="text-align: left; padding: 40px; justify-content: flex-start;">
+            <p style="font-size: 1.2rem; color: #fff; font-weight: bold; margin-bottom: 25px;">Feliz aniversário, <span class="green-text">Xuxu de Melão! ❤️🎉</span></p>
+            <p style="font-size: 1rem; color: #ccc; margin-bottom: 15px;">Hoje é um dia muito especial. Antes de revelar o seu presente, eu queria te lembrar de uma coisa...</p>
+            <p style="font-size: 1rem; color: #ccc; margin-bottom: 15px;">Espero que essa brincadeira tenha te feito passar um pouquinho de raiva procurando o presente... foi uma pequena "vingança" por todos esses 5 anos que eu venho te aturando. 😜</p>
+            <p style="font-size: 1rem; color: #ccc; margin-bottom: 15px;">Brincadeiras à parte, a verdade é que foram os melhores anos da minha vida. Obrigado por estar ao meu lado.</p>
+            <p style="font-size: 1rem; color: #ccc;">Eu te amo muito.</p>
+            <p style="text-align: right; color: var(--pink-neon); margin-top: 30px; font-weight: bold; font-size: 1rem;">Com todo o meu amor, ❤️ Caio</p>
+            <button class="btn-large" onclick="nextScreen(4)" style="margin-top: 40px; text-align: center; width: 100%;">Descobrir meu presente 🎁</button>
+        </div>
+
+        <!-- Tela 4: Inicialização -->
+        <div class="screen" id="screen-4">
+            <i class="fa fa-cog fa-spin" style="font-size: 4rem; color: #555;"></i>
+            <h4 style="margin-top: 30px; color: #aaa; font-size: 1.1rem;">Inicializando sistema...</h4>
+            <div id="loading-list" style="text-align: left; color: #777; font-size: 0.9rem; margin-top: 20px; width: 100%; display: flex; flex-direction: column; gap: 8px;">
+                <!-- Itens serão inseridos via JS -->
+            </div>
+        </div>
+
+        <!-- Tela 5: Lista de Valores -->
+        <div class="screen" id="screen-5">
+            <p style="color: #aaa; font-size: 1rem;">Calculando o valor do presente...</p>
+            <div id="value-list" style="margin: 30px 0; color: var(--correct-green); font-size: 1.3rem; display: flex; flex-direction: column; gap: 8px; font-weight: bold; text-align: center;">
+                <!-- Valores inseridos via JS -->
+            </div>
+            <h1 id="intermediate-value" style="color: var(--btn-pink); opacity: 0; font-size: 2.5rem; margin-top: 10px;">R$ 350,00</h1>
+            <p style="margin-top: 25px; color: #aaa; font-size: 1rem;">Acho que você merece mais, né? 😉</p>
+            <button class="btn-large" id="btn-increase" onclick="nextScreen(6)" style="margin-top: 25px; background-color: #2a2a2a; border: 1px solid var(--border-faint); box-shadow: none;">Acho que merece mais! 👉</button>
+        </div>
+
+        <!-- Tela 6: Erro -->
+        <div class="screen" id="screen-6">
+            <i class="fa fa-exclamation-triangle" style="font-size: 4rem; color: #ffeb3b; animation: pulseError 1s infinite;"></i>
+            <h4 style="margin-top: 30px; color: #aaa; font-size: 1.1rem;">Recalculando...</h4>
+            <p style="margin-top: 25px; font-size: 1.1rem; color: #fff;">O sistema detectou um possible erro de cálculo.</p>
+            <p style="color: #999; margin-top: 10px; font-size: 1rem;">Precisamos responder algumas perguntas de Fisioterapia para liberar mais do seu presente! 🧑‍⚕️✨</p>
+            <button class="btn-large" onclick="nextScreen(7)" style="margin-top: 50px;">Vamos lá! 👉</button>
+        </div>
+
+        <!-- Tela 7: Pergunta 1 -->
+        <div class="screen" id="screen-7">
+            <p style="color: #aaa; font-size: 0.9rem; margin-bottom: 10px;">Pergunta 1/3</p>
+            <h3>Qual das alternativas representa uma contração isométrica?</h3>
+            <div class="btn-group">
+                <!-- Opção CORRETA -->
+                <button class="btn-option" onclick="answer(this, 1, true)">C) Tensão muscular sem alteração do comprimento do músculo.</button>
+                
+                <button class="btn-option" onclick="answer(this, 1, false)">A) Movimento com alteração de comprimento muscular.</button>
+                <button class="btn-option" onclick="answer(this, 1, false)">B) Movimento com encurtamento do músculo.</button>
+                <button class="btn-option" onclick="answer(this, 1, false)">D) Relaxamento muscular completo.</button>
+            </div>
+            <!-- Feedback escondido -->
+            <div class="feedback" style="display: none; margin-top: 30px;">
+                <p style="color: var(--correct-green); font-weight: bold;">Resposta correta! 🎉</p>
+                <p style="font-size: 0.9rem; color: #ccc;">+ R$ 50,00 adicionados ao seu presente!</p>
+                <p class="total-value">Total: <span id="val-7">R$ 400,00</span></p>
+                <button class="btn-large" onclick="nextScreen(8)" style="margin-top: 20px; padding: 12px 30px; font-size: 1rem;">Próxima <i class="fa fa-arrow-right" style="margin-left: 8px;"></i></button>
+            </div>
+        </div>
+
+        <!-- Tela 8: Pergunta 2 -->
+        <div class="screen" id="screen-8">
+            <p style="color: #aaa; font-size: 0.9rem; margin-bottom: 10px;">Pergunta 2/3</p>
+            <h3>Qual é o principal objetivo do alongamento estático?</h3>
+            <div class="btn-group">
+                <button class="btn-option" onclick="answer(this, 2, false)">A) Aumentar a força muscular.</button>
+                <button class="btn-option" onclick="answer(this, 2, false)">B) Melhorar a resistência cardiovascular.</button>
+                
+                <!-- Opção CORRETA -->
+                <button class="btn-option" onclick="answer(this, 2, true)">C) Aumentar a flexibilidade e amplitude de movimento.</button>
+                
+                <button class="btn-option" onclick="answer(this, 2, false)">D) Promover hipertrofia muscular.</button>
+            </div>
+            <!-- Feedback escondido -->
+            <div class="feedback" style="display: none; margin-top: 30px;">
+                <p style="color: var(--correct-green); font-weight: bold;">Resposta correta! 🎉</p>
+                <p style="font-size: 0.9rem; color: #ccc;">+ R$ 50,00 adicionados ao seu presente!</p>
+                <p class="total-value">Total: <span id="val-8">R$ 450,00</span></p>
+                <button class="btn-large" onclick="nextScreen(9)" style="margin-top: 20px; padding: 12px 30px; font-size: 1rem;">Próxima <i class="fa fa-arrow-right" style="margin-left: 8px;"></i></button>
+            </div>
+        </div>
+
+        <!-- Tela 9: Pergunta 3 (A Escolha) -->
+        <div class="screen" id="screen-9">
+            <p style="color: #aaa; font-size: 0.9rem; margin-bottom: 10px;">Pergunta 3/3</p>
+            <h3>Qual vale mais? 🤔</h3>
+            <div class="choice-container">
+                <!-- Opção CORRETA (Você) -->
+                <div class="choice-item" id="choice-you" onclick="finalChoice('you')">
+                    <i class="fa fa-heart choice-icon" style="color: var(--btn-pink);"></i>
+                    <p style="color: #fff; font-weight: bold;">Você</p>
+                </div>
+                <!-- Opção ERRADA (R$ 600) -->
+                <div class="choice-item" id="choice-money" onclick="finalChoice('money')">
+                    <i class="fa fa-money-bill-wave choice-icon" style="color: #ffeb3b;"></i>
+                    <p style="color: #fff; font-weight: bold;">R$ 600</p>
+                </div>
+            </div>
+            
+            <!-- Feedback para R$ 600 -->
+            <div class="feedback-q3" id="feedback-money">
+                <p style="color: var(--btn-pink); font-weight: bold; font-size: 1rem;">Resposta incorreta! 🤨</p>
+                <p style="font-size: 0.9rem; color: #ccc;">Tente novamente... Nossa... você realmente acha que dinheiro vale mais? 😂</p>
+                <button class="btn-large" onclick="resetFinalChoice()" style="margin-top: 20px; background-color: #2a2a2a; border: 1px solid var(--border-faint); padding: 10px 20px; font-size: 0.9rem; box-shadow: none;"><i class="fa fa-redo" style="margin-right: 8px;"></i> Tentar novamente</button>
+            </div>
+            
+            <!-- Feedback para Você -->
+            <div class="feedback-q3" id="feedback-you">
+                <p style="color: var(--correct-green); font-weight: bold; font-size: 1.1rem;">Resposta perfeita! 😍</p>
+                <p style="font-size: 1rem; color: #fff; margin-top: 5px;">Você sempre escolhe o que realmente importa.</p>
+                <p style="font-size: 0.9rem; color: #ccc; margin-top: 5px;">+ R$ 100,00 adicionados!</p>
+                <p class="total-value" style="font-size: 2.5rem; color: #fff;">Total: <span>R$ 550,00</span></p>
+                <button class="btn-large" onclick="nextScreen(10)" style="margin-top: 25px;">Continuar 👉</button>
+            </div>
+        </div>
+
+        <!-- Tela 10: Bônus -->
+        <div class="screen" id="screen-10">
+            <i class="fa fa-trophy" style="font-size: 4rem; color: #ffeb3b; animation: pulseTrophy 1s infinite;"></i>
+            <h3 style="margin-top: 30px; color: #fff;">🎉 Prêmio desbloqueado!</h3>
+            <p style="font-size: 1rem; color: #aaa;">Aplicando bônus de aniversário...</p>
+            <p style="color: #555; font-size: 1.1rem; margin-top: 15px;">550... 565... 580... 590... 595... 598...</p>
+            <h1 class="pink-neon-text" style="font-size: 3.5rem; margin-top: 10px;">R$ 600,00 🎉</h1>
+            <p style="margin-top: 20px; color: var(--correct-green); font-weight: bold; font-size: 1rem;">Parabéns, você desbloqueou o valor máximo!</p>
+            <button class="btn-large" onclick="nextScreen(11)" style="margin-top: 40px;">Receber presente! 🎁</button>
+        </div>
+
+        <!-- Tela 11: Transferindo -->
+        <div class="screen" id="screen-11">
+            <i class="fa fa-gift" style="font-size: 4rem; color: #555;"></i>
+            <p style="margin-top: 30px; color: #aaa; font-size: 1rem;">Transferindo seu presente...</p>
+            <h1 class="pink-neon-text" style="font-size: 3rem; margin-top: 10px;">R$ 600,00</h1>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="transfer-bar"></div>
+            </div>
+            <p style="margin-top: 20px; color: #999; font-size: 0.9rem;">Aguenta firme... Estamos finalizando os últimos detalhes...</p>
+            <div class="counter" id="transfer-counter">3</div>
+        </div>
+
+        <!-- Tela 12: Sucesso Final -->
+        <div class="screen" id="screen-12">
+            <i class="fa fa-check-circle" style="font-size: 4.5rem; color: var(--correct-green); animation: popInCheck 0.5s ease-out;"></i>
+            <p style="margin-top: 25px; color: var(--correct-green); font-weight: bold; font-size: 1.1rem;">PIX enviado com sucesso! ✅</p>
+            <h3 style="margin-top: 20px; color: #fff; font-size: 1.4rem;">Parabéns, Xuxu de Melão! ❤️</h3>
+            <p style="font-size: 1rem; color: #ccc;">Você ganhou</p>
+            <h1 class="pink-neon-text" style="font-size: 3.5rem; margin-top: 5px;">R$ 600,00 🎉</h1>
+            <p style="margin-top: 25px; color: #999; font-size: 0.9rem;">Clique no botão abaixo para resgatar seu presente no WhatsApp!</p>
+            <a href="https://wa.me/5500000000000?text=Oi%20Caio!%20Ganhei%20meu%20presente%20de%20R$%20600,00%20no%20jogo!%20%F0%9F%A5%B3%F0%9F%92%B0" target="_blank" class="btn-large" style="margin-top: 20px; background-color: #128c7e; width: 100%; display: flex; align-items: center; justify-content: center; padding: 15px;">
+                <i class="fab fa-whatsapp whatsapp-icon"></i> Resgatar meu presente
+            </a>
+            <p style="color: #444; font-size: 0.8rem; margin-top: 15px;">Oi, quero resgatar meu presente. ❤️</p>
+            <p style="color: #666; font-size: 0.9rem; margin-top: 15px;">Mal posso esperar para te ver! 😍</p>
+        </div>
+
+    </div>
+
+    <script>
+        function nextScreen(screenNumber) {
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(screen => screen.classList.remove('active'));
+
+            const targetScreen = document.getElementById(`screen-${screenNumber}`);
+            if (targetScreen) {
+                targetScreen.classList.add('active');
+                
+                if (screenNumber === 4) startLoading();
+                if (screenNumber === 5) showValues();
+                if (screenNumber === 11) startTransfer();
+            }
+        }
+
+        document.getElementById('screen-1').addEventListener('click', () => nextScreen(2));
+
+        function startLoading() {
+            const list = document.getElementById('loading-list');
+            const items = [
+                'Analisando nível de paciência...',
+                'Consultando banco de dados...',
+                'Calculando quanto o Caio gosta de você...',
+                'Verificando momentos especiais...',
+                'Ajustando fator de felicidade...'
+            ];
+            list.innerHTML = '';
+            let index = 0;
+
+            const interval = setInterval(() => {
+                if (index < items.length) {
+                    const p = document.createElement('p');
+                    p.innerHTML = `<i class="fa fa-spinner fa-spin" style="margin-right: 10px;"></i> ${items[index]}`;
+                    list.appendChild(p);
+                    index++;
+                } else {
+                    clearInterval(interval);
+                    const finalP = document.createElement('p');
+                    finalP.style.color = 'var(--correct-green)';
+                    finalP.style.fontWeight = 'bold';
+                    finalP.style.marginTop = '10px';
+                    finalP.innerHTML = `Carregando... 100%`;
+                    list.appendChild(finalP);
+                    setTimeout(() => nextScreen(5), 1000);
+                }
+            }, 800);
+        }
+
+        function showValues() {
+            const valueList = document.getElementById('value-list');
+            const values = ['R$ 037,18', 'R$ 125,40', 'R$ 218,90', 'R$ 299,35'];
+            valueList.innerHTML = '';
+            const intermediate = document.getElementById('intermediate-value');
+            const btn = document.getElementById('btn-increase');
+            
+            intermediate.style.opacity = '0';
+
+            let index = 0;
+            const interval = setInterval(() => {
+                if (index < values.length) {
+                    const p = document.createElement('p');
+                    p.innerText = values[index];
+                    valueList.appendChild(p);
+                    index++;
+                } else {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        intermediate.style.opacity = '1';
+                        intermediate.style.animation = 'popInValue 0.5s ease-out';
+                    }, 500);
+                }
+            }, 600);
+        }
+
+        function answer(button, questionNumber, isCorrect) {
+            const btnGroup = button.closest('.btn-group');
+            const buttons = btnGroup.querySelectorAll('.btn-option');
+            buttons.forEach(btn => btn.style.pointerEvents = 'none');
+
+            if (isCorrect) {
+                button.classList.add('correct');
+                const screen = button.closest('.screen');
+                const feedback = screen.querySelector('.feedback');
+                setTimeout(() => {
+                    feedback.style.display = 'block';
+                }, 500);
+            } else {
+                button.classList.add('wrong');
+                setTimeout(() => {
+                    button.classList.remove('wrong');
+                    buttons.forEach(btn => btn.style.pointerEvents = 'auto');
+                }, 1000);
+            }
+        }
+
+        function finalChoice(choice) {
+            const choiceYou = document.getElementById('choice-you');
+            const choiceMoney = document.getElementById('choice-money');
+            const feedbackYou = document.getElementById('feedback-you');
+            const feedbackMoney = document.getElementById('feedback-money');
+            const h3 = document.querySelector('#screen-9 h3');
+
+            h3.style.display = 'none';
+            choiceYou.style.display = 'none';
+            choiceMoney.style.display = 'none';
+
+            if (choice === 'you') {
+                feedbackYou.style.display = 'block';
+            } else {
+                feedbackMoney.style.display = 'block';
+            }
+        }
+
+        function resetFinalChoice() {
+            const choiceYou = document.getElementById('choice-you');
+            const choiceMoney = document.getElementById('choice-money');
+            const feedbackYou = document.getElementById('feedback-you');
+            const feedbackMoney = document.getElementById('feedback-money');
+            const h3 = document.querySelector('#screen-9 h3');
+
+            h3.style.display = 'block';
+            choiceYou.style.display = 'flex';
+            choiceMoney.style.display = 'flex';
+            
+            feedbackYou.style.display = 'none';
+            feedbackMoney.style.display = 'none';
+        }
+
+        function startTransfer() {
+            const bar = document.getElementById('transfer-bar');
+            const counter = document.getElementById('transfer-counter');
+            let progress = 0;
+            let count = 3;
+
+            const barInterval = setInterval(() => {
+                progress += 2;
+                bar.style.width = `${progress}%`;
+                if (progress >= 100) {
+                    clearInterval(barInterval);
+                }
+            }, 50);
+
+            const countInterval = setInterval(() => {
+                count--;
+                counter.innerText = count;
+
+                if (count <= 0) {
+                    clearInterval(countInterval);
+                    setTimeout(() => nextScreen(12), 800);
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
